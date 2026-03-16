@@ -1,0 +1,18 @@
+# Fabric workspace configuration — PROD
+environment: prod
+
+workspaces:
+  sales:
+    workspace_id: "__REPLACE_AFTER_PROVISIONING__"
+    lakehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+    warehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+
+  finance:
+    workspace_id: "__REPLACE_AFTER_PROVISIONING__"
+    lakehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+    warehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+
+  operations:
+    workspace_id: "__REPLACE_AFTER_PROVISIONING__"
+    lakehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+    warehouse_id: "__REPLACE_AFTER_PROVISIONING__"

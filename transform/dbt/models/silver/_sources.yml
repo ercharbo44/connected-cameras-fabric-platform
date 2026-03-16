@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: silver
+    description: "Silver layer — cleaned and deduplicated tables from the Lakehouse."
+    schema: silver
+    tables:
+      - name: customers
+        description: "Deduplicated customer records (SCD Type 2)."
+      - name: orders
+        description: "Cleaned order transactions."
+      - name: products
+        description: "Product master data."

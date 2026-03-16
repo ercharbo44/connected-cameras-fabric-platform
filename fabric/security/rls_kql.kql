@@ -1,0 +1,15 @@
+// ──────────────────────────────────────────────────────────────
+// KQL Row-Level Security — RTI
+// ──────────────────────────────────────────────────────────────
+// Apply to the KQL database in each environment.
+// Restricts streaming data visibility by Entra ID group membership.
+// ──────────────────────────────────────────────────────────────
+
+// TODO: Uncomment and adapt once KQL tables are deployed.
+
+// .alter table TelemetryEvents policy row_level_security enable
+//     "current_principal_is_member_of('aadgroup=sg-rti-full-access@contoso.com')"
+//     " or DeviceRegion == '__user_region__'"
+
+// Placeholder — implement after Eventstream and KQL DB are provisioned.
+.show version

@@ -1,0 +1,58 @@
+# ──────────────────────────────────────────────────────────────
+# dbt CI — lint, test, docs
+# ──────────────────────────────────────────────────────────────
+# Runs on every PR that touches dbt models.
+# Does NOT apply changes to production.
+# ──────────────────────────────────────────────────────────────
+
+name: "dbt — CI"
+
+on:
+  pull_request:
+    paths:
+      - "transform/dbt/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  DBT_DIR: transform/dbt
+
+jobs:
+  dbt-ci:
+    name: "dbt lint + test"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt
+        run: |
+          pip install dbt-fabric sqlfluff sqlfluff-templater-dbt
+
+      - name: dbt deps
+        working-directory: ${{ env.DBT_DIR }}
+        run: dbt deps
+
+      - name: SQLFluff lint
+        working-directory: ${{ env.DBT_DIR }}
+        run: sqlfluff lint models/ --dialect tsql || true  # advisory for now
+
+      - name: dbt compile (syntax check)
+        working-directory: ${{ env.DBT_DIR }}
+        run: dbt compile --target ci
+        # Note: requires a `ci` target in profiles.yml that points to
+        # a dev/test Fabric warehouse endpoint.
+
+      # TODO: When connected to a test warehouse, enable:
+      # - name: dbt test
+      #   working-directory: ${{ env.DBT_DIR }}
+      #   run: dbt test --target ci
+
+      - name: dbt docs generate
+        working-directory: ${{ env.DBT_DIR }}
+        run: dbt docs generate --target ci

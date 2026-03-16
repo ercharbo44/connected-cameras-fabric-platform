@@ -1,0 +1,70 @@
+# ──────────────────────────────────────────────────────────────
+# Fabric Artifact Deployment
+# ──────────────────────────────────────────────────────────────
+# Deploys Fabric items (notebooks, pipelines, semantic models)
+# that are NOT covered by Fabric Git integration.
+#
+# Strategy:
+#   1. Fabric Git integration handles the majority of artifacts.
+#   2. This workflow covers supplementary REST API deployments
+#      (Eventstreams, Activator, environment configs, etc.)
+#   3. Triggered after IaC is applied (workspaces must exist).
+# ──────────────────────────────────────────────────────────────
+
+name: "Fabric — Deploy Artifacts"
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - test
+          - prod
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: "Deploy to ${{ github.event.inputs.environment }}"
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install Fabric CLI / SDK
+        run: |
+          pip install --upgrade azure-identity
+          # TODO: Add Fabric REST API client or PowerShell module
+          echo "Placeholder — install fabric deployment tooling here"
+
+      - name: Deploy supplementary artifacts
+        env:
+          FABRIC_ENVIRONMENT: ${{ github.event.inputs.environment }}
+        run: |
+          echo "────────────────────────────────────────"
+          echo "Deploying to: ${FABRIC_ENVIRONMENT}"
+          echo "────────────────────────────────────────"
+          # TODO: Implement REST API calls for:
+          #   - Eventstream definitions
+          #   - Activator rules
+          #   - Environment variable configs
+          #   - Lakehouse / Warehouse object permissions
+          #
+          # Example pattern (pseudo-code):
+          #   python scripts/fabric_deploy.py \
+          #     --config "fabric/config/${FABRIC_ENVIRONMENT}.yaml" \
+          #     --workspace-id "${{ secrets.FABRIC_WORKSPACE_ID }}"
+          echo "Placeholder — no deployment actions executed."

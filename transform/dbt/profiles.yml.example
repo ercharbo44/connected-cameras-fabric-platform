@@ -1,0 +1,48 @@
+# ──────────────────────────────────────
+# dbt profiles — connection targets
+# ──────────────────────────────────────
+# This file is NOT committed with real credentials.
+# Developers should copy it to ~/.dbt/profiles.yml
+# and fill in their workspace-specific values.
+# CI uses environment variables via the `ci` target.
+# ──────────────────────────────────────
+
+fabric_platform:
+  target: dev
+  outputs:
+
+    dev:
+      type: fabric
+      driver: "ODBC Driver 18 for SQL Server"
+      server: "__DEV_SQL_ENDPOINT__.datawarehouse.fabric.microsoft.com"
+      database: "gold_warehouse"
+      port: 1433
+      schema: "dbo"
+      authentication: "CLI"     # az login
+      retries: 2
+
+    ci:
+      type: fabric
+      driver: "ODBC Driver 18 for SQL Server"
+      server: "__TEST_SQL_ENDPOINT__.datawarehouse.fabric.microsoft.com"
+      database: "gold_warehouse"
+      port: 1433
+      schema: "dbo"
+      authentication: "ServicePrincipal"
+      tenant_id: "{{ env_var('AZURE_TENANT_ID') }}"
+      client_id: "{{ env_var('AZURE_CLIENT_ID') }}"
+      client_secret: "{{ env_var('AZURE_CLIENT_SECRET') }}"
+      retries: 2
+
+    prod:
+      type: fabric
+      driver: "ODBC Driver 18 for SQL Server"
+      server: "__PROD_SQL_ENDPOINT__.datawarehouse.fabric.microsoft.com"
+      database: "gold_warehouse"
+      port: 1433
+      schema: "dbo"
+      authentication: "ServicePrincipal"
+      tenant_id: "{{ env_var('AZURE_TENANT_ID') }}"
+      client_id: "{{ env_var('AZURE_CLIENT_ID') }}"
+      client_secret: "{{ env_var('AZURE_CLIENT_SECRET') }}"
+      retries: 2

@@ -1,0 +1,127 @@
+// ============================================================
+// DatabaseSchema.kql
+// KQL Database schema for Connected Cameras RTI
+// ============================================================
+// Run this script against the KQL Database (kqldb_cameras_{env})
+// to create tables, mappings, and functions.
+// ============================================================
+
+// ---------- CameraEvents table ----------
+.create-merge table CameraEvents (
+    EventId: string,
+    CameraId: string,
+    SiteId: string,
+    CustomerId: string,
+    EventType: string,
+    Severity: string,
+    Timestamp: datetime,
+    Confidence: real,
+    Metadata: dynamic,
+    IngestionTime: datetime
+)
+
+// Retention: 90 days hot cache, unlimited cold storage
+.alter-merge table CameraEvents policy retention
+```
+{
+    "SoftDeletePeriod": "365.00:00:00",
+    "Recoverability": "Enabled"
+}
+```
+
+.alter-merge table CameraEvents policy caching
+```
+{
+    "DataHotSpan": "90.00:00:00"
+}
+```
+
+// Ingestion mapping for JSON from Eventstream
+.create-or-alter table CameraEvents ingestion json mapping 'CameraEventsMapping'
+```
+[
+    {"column": "EventId",       "path": "$.event_id",       "datatype": "string"},
+    {"column": "CameraId",      "path": "$.camera_id",      "datatype": "string"},
+    {"column": "SiteId",        "path": "$.site_id",        "datatype": "string"},
+    {"column": "CustomerId",    "path": "$.customer_id",    "datatype": "string"},
+    {"column": "EventType",     "path": "$.event_type",     "datatype": "string"},
+    {"column": "Severity",      "path": "$.severity",       "datatype": "string"},
+    {"column": "Timestamp",     "path": "$.timestamp",      "datatype": "datetime"},
+    {"column": "Confidence",    "path": "$.confidence",      "datatype": "real"},
+    {"column": "Metadata",      "path": "$.metadata",       "datatype": "dynamic"},
+    {"column": "IngestionTime", "path": "$['IngestionTime']","datatype": "datetime",
+     "transform": "SourceLineNumber"}
+]
+```
+
+// ---------- Alerts table ----------
+.create-merge table Alerts (
+    AlertId: string,
+    CameraId: string,
+    SiteId: string,
+    CustomerId: string,
+    AlertType: string,
+    Severity: string,
+    Timestamp: datetime,
+    Details: dynamic
+)
+
+.alter-merge table Alerts policy retention
+```
+{
+    "SoftDeletePeriod": "365.00:00:00",
+    "Recoverability": "Enabled"
+}
+```
+
+// ---------- Functions ----------
+
+// Events per minute by site (last N minutes)
+.create-or-alter function EventsPerMinuteBySite(lookbackMinutes: int = 30) {
+    CameraEvents
+    | where Timestamp > ago(1m * lookbackMinutes)
+    | summarize EventCount = count() by SiteId, bin(Timestamp, 1m)
+    | order by Timestamp desc, EventCount desc
+}
+
+// Top cameras by critical events (last N hours)
+.create-or-alter function TopCamerasByCriticalEvents(lookbackHours: int = 1) {
+    CameraEvents
+    | where Timestamp > ago(1h * lookbackHours)
+    | where Severity in ("High", "Critical")
+    | summarize CriticalCount = count() by CameraId, SiteId, CustomerId
+    | top 20 by CriticalCount desc
+}
+
+// Offline cameras in the last N minutes
+.create-or-alter function OfflineCameras(lookbackMinutes: int = 5) {
+    CameraEvents
+    | where Timestamp > ago(1m * lookbackMinutes)
+    | where EventType == "Offline"
+    | summarize LastOffline = max(Timestamp) by CameraId, SiteId, CustomerId
+    | order by LastOffline desc
+}
+
+// Simple spike detection: compare last 5 min vs. baseline (previous 1 hour)
+.create-or-alter function AnomalySpikes() {
+    let baseline = CameraEvents
+        | where Timestamp between (ago(65m) .. ago(5m))
+        | summarize BaselineAvg = count() / 12.0 by SiteId;  // avg per 5-min window
+    let recent = CameraEvents
+        | where Timestamp > ago(5m)
+        | summarize RecentCount = todouble(count()) by SiteId;
+    recent
+    | join kind=inner baseline on SiteId
+    | extend Ratio = iff(BaselineAvg > 0, RecentCount / BaselineAvg, 0.0)
+    | where Ratio > 3.0  // spike = 3× baseline
+    | project SiteId, RecentCount, BaselineAvg, Ratio
+    | order by Ratio desc
+}
+
+// Events distribution by type (last N hours)
+.create-or-alter function EventDistribution(lookbackHours: int = 24) {
+    CameraEvents
+    | where Timestamp > ago(1h * lookbackHours)
+    | summarize Count = count() by EventType, Severity
+    | order by Count desc
+}

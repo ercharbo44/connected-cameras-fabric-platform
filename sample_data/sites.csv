@@ -1,0 +1,17 @@
+site_id,site_name,address,city,country,timezone,customer_id
+SITE-0001,Paris Office 1,189 Main Street,Paris,FR,Europe/Paris,CUST-001
+SITE-0002,Paris Office 2,174 Main Street,Paris,FR,Europe/Paris,CUST-001
+SITE-0003,Berlin Office 3,152 Main Street,Berlin,DE,Europe/Berlin,CUST-002
+SITE-0004,Munich Office 4,9 Main Street,Munich,DE,Europe/Berlin,CUST-002
+SITE-0005,Berlin Office 5,24 Main Street,Berlin,DE,Europe/Berlin,CUST-002
+SITE-0006,Berlin Office 6,60 Main Street,Berlin,DE,Europe/Berlin,CUST-002
+SITE-0007,New York Office 7,144 Main Street,New York,US,America/New_York,CUST-003
+SITE-0008,New York Office 8,184 Main Street,New York,US,America/New_York,CUST-003
+SITE-0009,Los Angeles Office 9,57 Main Street,Los Angeles,US,America/Los_Angeles,CUST-003
+SITE-0010,Los Angeles Office 10,151 Main Street,Los Angeles,US,America/Los_Angeles,CUST-003
+SITE-0011,London Office 11,195 Main Street,London,GB,Europe/London,CUST-004
+SITE-0012,London Office 12,179 Main Street,London,GB,Europe/London,CUST-004
+SITE-0013,Manchester Office 13,88 Main Street,Manchester,GB,Europe/London,CUST-004
+SITE-0014,Madrid Office 14,56 Main Street,Madrid,ES,Europe/Madrid,CUST-005
+SITE-0015,Barcelona Office 15,27 Main Street,Barcelona,ES,Europe/Madrid,CUST-005
+SITE-0016,Madrid Office 16,98 Main Street,Madrid,ES,Europe/Madrid,CUST-005

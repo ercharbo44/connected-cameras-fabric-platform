@@ -1,0 +1,47 @@
+# ──────────────────────────────────────────────────────────────
+# Quality Gate — runs on every PR
+# ──────────────────────────────────────────────────────────────
+# Aggregates pre-commit checks, secret scanning, and
+# documentation validation.
+# ──────────────────────────────────────────────────────────────
+
+name: "Quality Gate"
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    name: "Pre-commit hooks"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.7"
+
+      - uses: pre-commit/action@v3.0.1
+
+  docs:
+    name: "Docs validation"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check ADR index is up to date
+        run: |
+          # Ensure every ADR-xxx.md file in docs/architecture/adr/
+          # is referenced in the ADR index table in DESIGN.md
+          echo "Placeholder — implement ADR index validator"
+
+      - name: Markdown lint
+        uses: DavidAnson/markdownlint-cli2-action@v17
+        with:
+          globs: "docs/**/*.md"

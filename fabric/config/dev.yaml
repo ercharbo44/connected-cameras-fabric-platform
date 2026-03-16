@@ -1,0 +1,21 @@
+# Fabric workspace configuration — per environment
+# Used by deployment scripts to target the correct workspace.
+# Values populated after Terraform provisioning.
+
+environment: dev
+
+workspaces:
+  sales:
+    workspace_id: "__REPLACE_AFTER_PROVISIONING__"
+    lakehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+    warehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+
+  finance:
+    workspace_id: "__REPLACE_AFTER_PROVISIONING__"
+    lakehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+    warehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+
+  operations:
+    workspace_id: "__REPLACE_AFTER_PROVISIONING__"
+    lakehouse_id: "__REPLACE_AFTER_PROVISIONING__"
+    warehouse_id: "__REPLACE_AFTER_PROVISIONING__"

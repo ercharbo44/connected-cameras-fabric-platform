@@ -1,0 +1,6 @@
+customer_id,customer_name,industry,tier,country,created_date
+CUST-001,SecureTech Industries,Retail,Enterprise,FR,2023-11-24
+CUST-002,CamGuard Solutions,Logistics,Premium,DE,2023-02-27
+CUST-003,Eagle Eye Security,Residential,Standard,US,2023-01-13
+CUST-004,VigiCorp,Healthcare,Enterprise,GB,2023-05-21
+CUST-005,SightLine Inc.,Retail,Premium,ES,2023-05-06

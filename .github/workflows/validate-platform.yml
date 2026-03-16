@@ -1,0 +1,55 @@
+# ──────────────────────────────────────────────────────────────
+# CI — Validate SQL, KQL, and Python
+# ──────────────────────────────────────────────────────────────
+
+name: "CI — Validate Platform Code"
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-python:
+    name: "Python lint"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install linters
+        run: pip install ruff
+      - name: Ruff check
+        run: ruff check src/ --output-format=github
+
+  validate-sql:
+    name: "SQL lint"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install SQLFluff
+        run: pip install sqlfluff
+      - name: SQLFluff lint
+        run: sqlfluff lint src/sql/ --dialect tsql || true  # advisory
+
+  validate-kql:
+    name: "KQL syntax check"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check KQL files exist and are non-empty
+        run: |
+          for f in src/kql/*.kql; do
+            if [ ! -s "$f" ]; then
+              echo "ERROR: $f is empty"
+              exit 1
+            fi
+          done
+          echo "All KQL files validated (non-empty)."
